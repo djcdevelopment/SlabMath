@@ -43,6 +43,14 @@ CLOUD_JSON = REPO_ROOT / "examples" / "cloud-fleet-cost.json"
 RG_SCHEMA = REPO_ROOT / "schemas" / "result-graph.v1.schema.json"
 
 
+def _has_live_npu() -> bool:
+    try:
+        import openvino as ov
+        return "NPU" in ov.Core().available_devices
+    except Exception:
+        return False
+
+
 class SlabMathTests(unittest.TestCase):
     def test_round_half_away_edges(self) -> None:
         vals = np.array([-2.5, -1.5, -0.5, -0.49, 0.0, 0.49, 0.5, 1.5, 2.5])
@@ -133,32 +141,14 @@ class SlabMathTests(unittest.TestCase):
         self.assertLess(a_i4["normalizedMaePct"], 10.0)
         self.assertGreater(a_i4["spearmanApprox"], 0.90)
 
-    def test_live_openvino_npu_parity_and_result_exports(self) -> None:
+    def test_result_graph_schema_and_exports(self) -> None:
         spec = load_spec(SAAS_JSON)
         slab_fp = stamp_spec(spec, precision="fp64")
         slab_i8 = stamp_spec(spec, precision="int8")
-        slab_i4 = stamp_spec(spec, precision="int4")
-
         r_fp = run_numpy_fp64(slab_fp, iters=1)
-        r_np_i8 = run_numpy_int8(slab_i8, iters=1)
-        r_np_i4 = run_numpy_int4(slab_i4, iters=1)
-
-        r_npu_i8 = run_openvino_npu(slab_i8, iters=5)
-        r_npu_i8_dyn = run_openvino_npu(slab_i8, dynamic=True, iters=5)
-        r_npu_i4 = run_openvino_npu(slab_i4, iters=5)
-
-        self.assertIn("AI Boost", r_npu_i8.device)
-        # INT4 padded K=32 (32*49=1568 <= 2048): exact bit-identical match with NumPy INT4!
-        np.testing.assert_allclose(r_npu_i4.C, r_np_i4.C, rtol=0.0, atol=1e-9)
-        # INT8 FP16 accumulation on NPU: tight parity with NumPy INT8 (< 0.15% relative)
-        span = np.maximum(np.ptp(r_np_i8.C, axis=0), 1.0)
-        rel_i8 = np.max(np.abs(r_npu_i8.C - r_np_i8.C) / span[None, :])
-        rel_dyn = np.max(np.abs(r_npu_i8_dyn.C - r_np_i8.C) / span[None, :])
-        self.assertLess(rel_i8, 0.002)
-        self.assertLess(rel_dyn, 0.002)
-
-        audit = compute_quantization_audit(r_npu_i8.C, r_fp.C, spec)
-        graph = project_result_graph(slab_i8, r_npu_i8, audit)
+        r_i8 = run_numpy_int8(slab_i8, iters=1)
+        audit = compute_quantization_audit(r_i8.C, r_fp.C, spec)
+        graph = project_result_graph(slab_i8, r_i8, audit)
         schema = json.loads(RG_SCHEMA.read_text(encoding="utf-8"))
         for req_key in schema["required"]:
             self.assertIn(req_key, graph)
@@ -179,6 +169,25 @@ class SlabMathTests(unittest.TestCase):
             wb = read_xlsx(e_p)
             self.assertEqual(list(wb.keys()), ["Summary", "TopScenarios", "ParetoFrontier", "WheelSensitivity"])
 
+    @unittest.skipUnless(_has_live_npu(), "Requires live Intel OpenVINO NPU device")
+    def test_live_openvino_npu_parity(self) -> None:
+        spec = load_spec(SAAS_JSON)
+        slab_i8 = stamp_spec(spec, precision="int8")
+        slab_i4 = stamp_spec(spec, precision="int4")
+        r_np_i8 = run_numpy_int8(slab_i8, iters=1)
+        r_np_i4 = run_numpy_int4(slab_i4, iters=1)
+
+        r_npu_i8 = run_openvino_npu(slab_i8, iters=5)
+        r_npu_i8_dyn = run_openvino_npu(slab_i8, dynamic=True, iters=5)
+        r_npu_i4 = run_openvino_npu(slab_i4, iters=5)
+
+        self.assertIn("AI Boost", r_npu_i8.device)
+        np.testing.assert_allclose(r_npu_i4.C, r_np_i4.C, rtol=0.0, atol=1e-9)
+        span = np.maximum(np.ptp(r_np_i8.C, axis=0), 1.0)
+        self.assertLess(np.max(np.abs(r_npu_i8.C - r_np_i8.C) / span[None, :]), 0.002)
+        self.assertLess(np.max(np.abs(r_npu_i8_dyn.C - r_np_i8.C) / span[None, :]), 0.002)
+
+    @unittest.skipUnless(_has_live_npu(), "Requires live Intel OpenVINO NPU device")
     def test_cloud_fleet_cost_npu(self) -> None:
         spec = load_spec(CLOUD_JSON)
         slab_i4 = stamp_spec(spec, precision="int4")

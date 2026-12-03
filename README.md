@@ -2,12 +2,12 @@
 
 **Your laptop's NPU sits at 0% all day. Think of it as a spreadsheet printing press.**
 
-[![CI](https://github.com/djcdevelopment/slabmath/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
-[![Pages](https://github.com/djcdevelopment/slabmath/actions/workflows/pages.yml/badge.svg)](.github/workflows/pages.yml)
+[![CI](https://github.com/djcdevelopment/SlabMath/actions/workflows/ci.yml/badge.svg)](https://github.com/djcdevelopment/SlabMath/actions/workflows/ci.yml)
+[![Pages](https://github.com/djcdevelopment/SlabMath/actions/workflows/pages.yml/badge.svg)](https://github.com/djcdevelopment/SlabMath/actions/workflows/pages.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Spec: v1](https://img.shields.io/badge/Wire%20Contract-StampSpec%20%7C%20SLAB0001%20%7C%20ResultGraph%20v1-087db8)](docs/SPEC-SLAB-FORMAT.md)
 
-**Interactive Landing Page (GitHub Pages):** Publish `docs/` via GitHub Pages (`.github/workflows/pages.yml` included) or open locally with `python3 -m http.server 8080 --directory docs`.
+**Live Interactive Landing Page:** **[https://djcdevelopment.github.io/SlabMath/](https://djcdevelopment.github.io/SlabMath/)** (or run locally with `python3 -m http.server 8080 --directory docs`).
 
 ---
 
