@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>SlabMath.Tests</RootNamespace>
+    <AssemblyName>SlabMath.Tests</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SlabMath.Core\SlabMath.Core.csproj" />
+  </ItemGroup>
+</Project>

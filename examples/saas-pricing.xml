@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<StampSpec schemaVersion="slabmath.stamp-spec.v1" id="saas-pricing-launch" precision="int8" maxPermutations="65536">
+  <Title>SaaS Pricing &amp; Launch Planner</Title>
+  <Description>Stamp 65,536 combinations of plan tier, region, launch month, seat price, discount, team size, and billing cycle against 8 financial and risk scoring lenses.</Description>
+  <PrimaryObjectives>
+    <Objective>net_profit_base</Objective>
+    <Objective>execution_risk</Objective>
+  </PrimaryObjectives>
+  <Wheels>
+    <Wheel id="tier" label="Plan Tier" kind="category">
+      <Option value="starter" label="Starter" numeric="1.0" />
+      <Option value="growth" label="Growth" numeric="2.0" />
+      <Option value="business" label="Business" numeric="3.0" />
+      <Option value="enterprise" label="Enterprise" numeric="4.0" />
+    </Wheel>
+    <Wheel id="region" label="Launch Region" kind="category">
+      <Option value="na" label="North America" numeric="1.0" />
+      <Option value="eu" label="Europe (GDPR)" numeric="2.0" />
+      <Option value="apac" label="APAC" numeric="3.0" />
+      <Option value="global" label="Global Simultaneous" numeric="4.0" />
+    </Wheel>
+    <Wheel id="launch_month" label="Launch Month" kind="date_range" start="2027-05" step="month" count="8" />
+    <Wheel id="price_usd" label="Seat Price ($/mo)" kind="value_range" min="24" max="164" steps="8" unit="$" />
+    <Wheel id="discount_pct" label="Launch Discount (%)" kind="value_range" min="0" max="30" steps="4" unit="%" />
+    <Wheel id="team_size" label="Go-To-Market Team" kind="value_range" min="4" max="18" steps="8" unit="people" />
+    <Wheel id="billing" label="Billing Cadence" kind="category">
+      <Option value="monthly" label="Monthly" numeric="1.0" />
+      <Option value="annual" label="Annual Prepay" numeric="2.0" />
+    </Wheel>
+  </Wheels>
+  <DerivedFeatures>
+    <Derived id="realized_price" label="Net Realized Price ($)" op="scaled_diff" args="price_usd,discount_pct" />
+    <Derived id="gtm_revenue_lift" label="GTM Revenue Lift" op="net_revenue" args="price_usd,discount_pct,team_size" />
+    <Derived id="high_price_flag" label="Premium Price (&gt; $100)" op="step_gt" args="price_usd" threshold="100" />
+    <Derived id="deep_discount_flag" label="Deep Discount (&gt; 20%)" op="step_gt" args="discount_pct" threshold="20" />
+  </DerivedFeatures>
+  <Rules>
+    <Rule id="net_profit_base" label="Net Profit (Base Case)" unit="$k" goal="maximize" bias="40.0">
+      <Weight feature="realized_price" value="1.85" />
+      <Weight feature="gtm_revenue_lift" value="0.24" />
+      <Weight feature="team_size" value="-14.5" />
+      <Weight feature="tier=starter" value="-35.0" />
+      <Weight feature="tier=growth" value="42.0" />
+      <Weight feature="tier=business" value="96.0" />
+      <Weight feature="tier=enterprise" value="148.0" />
+      <Weight feature="region=na" value="45.0" />
+      <Weight feature="region=eu" value="24.0" />
+      <Weight feature="region=apac" value="18.0" />
+      <Weight feature="region=global" value="82.0" />
+      <Weight feature="launch_month__peak" value="38.0" />
+      <Weight feature="billing=annual" value="52.0" />
+      <Weight feature="high_price_flag" value="-22.0" />
+      <Weight feature="deep_discount_flag" value="-44.0" />
+    </Rule>
+    <Rule id="net_profit_recession" label="Net Profit (Downturn Stress)" unit="$k" goal="maximize" bias="10.0" min="0.0">
+      <Weight feature="realized_price" value="1.1" />
+      <Weight feature="gtm_revenue_lift" value="0.14" />
+      <Weight feature="team_size" value="-18.0" />
+      <Weight feature="tier=starter" value="15.0" />
+      <Weight feature="tier=growth" value="36.0" />
+      <Weight feature="tier=business" value="48.0" />
+      <Weight feature="tier=enterprise" value="22.0" />
+      <Weight feature="region=na" value="25.0" />
+      <Weight feature="region=eu" value="10.0" />
+      <Weight feature="region=apac" value="12.0" />
+      <Weight feature="region=global" value="-18.0" />
+      <Weight feature="launch_month__peak" value="22.0" />
+      <Weight feature="billing=annual" value="68.0" />
+      <Weight feature="high_price_flag" value="-75.0" />
+      <Weight feature="deep_discount_flag" value="-15.0" />
+    </Rule>
+    <Rule id="execution_risk" label="Execution &amp; Churn Risk" unit="pts" goal="minimize" bias="12.0" max="68.0">
+      <Weight feature="tier=starter" value="4.0" />
+      <Weight feature="tier=growth" value="9.0" />
+      <Weight feature="tier=business" value="16.0" />
+      <Weight feature="tier=enterprise" value="28.0" />
+      <Weight feature="region=na" value="5.0" />
+      <Weight feature="region=eu" value="15.0" />
+      <Weight feature="region=apac" value="18.0" />
+      <Weight feature="region=global" value="34.0" />
+      <Weight feature="launch_month" value="-0.8" />
+      <Weight feature="launch_month__peak" value="6.0" />
+      <Weight feature="price_usd" value="0.12" />
+      <Weight feature="discount_pct" value="0.35" />
+      <Weight feature="team_size" value="-0.9" />
+      <Weight feature="billing=monthly" value="11.0" />
+      <Weight feature="high_price_flag" value="14.0" />
+      <Weight feature="deep_discount_flag" value="10.0" />
+    </Rule>
+    <Rule id="cash_burn" label="6-Month Cash Burn" unit="$k" goal="minimize" bias="55.0" max="420.0">
+      <Weight feature="team_size" value="21.0" />
+      <Weight feature="tier=enterprise" value="65.0" />
+      <Weight feature="tier=business" value="30.0" />
+      <Weight feature="region=eu" value="28.0" />
+      <Weight feature="region=apac" value="35.0" />
+      <Weight feature="region=global" value="95.0" />
+      <Weight feature="billing=annual" value="-48.0" />
+      <Weight feature="discount_pct" value="1.2" />
+    </Rule>
+    <Rule id="gross_margin_pts" label="Margin Health Score" unit="pts" goal="maximize" bias="48.0">
+      <Weight feature="realized_price" value="0.34" />
+      <Weight feature="discount_pct" value="-0.95" />
+      <Weight feature="tier=enterprise" value="10.0" />
+      <Weight feature="tier=business" value="8.0" />
+      <Weight feature="tier=starter" value="-6.0" />
+      <Weight feature="billing=annual" value="9.0" />
+      <Weight feature="deep_discount_flag" value="-14.0" />
+    </Rule>
+    <Rule id="adoption_velocity" label="Adoption Velocity" unit="pts" goal="maximize" bias="50.0">
+      <Weight feature="price_usd" value="-0.32" />
+      <Weight feature="discount_pct" value="0.85" />
+      <Weight feature="team_size" value="2.4" />
+      <Weight feature="tier=starter" value="18.0" />
+      <Weight feature="tier=growth" value="14.0" />
+      <Weight feature="tier=enterprise" value="-16.0" />
+      <Weight feature="region=global" value="22.0" />
+      <Weight feature="region=na" value="12.0" />
+      <Weight feature="launch_month__peak" value="15.0" />
+      <Weight feature="billing=monthly" value="10.0" />
+    </Rule>
+    <Rule id="payback_score" label="Capital Efficiency" unit="pts" goal="maximize" bias="35.0">
+      <Weight feature="realized_price" value="0.42" />
+      <Weight feature="team_size" value="-1.8" />
+      <Weight feature="billing=annual" value="26.0" />
+      <Weight feature="region=global" value="-14.0" />
+      <Weight feature="tier=growth" value="12.0" />
+      <Weight feature="tier=business" value="16.0" />
+    </Rule>
+    <Rule id="upside_expansion" label="Year-2 Expansion Upside" unit="$k" goal="maximize" bias="25.0">
+      <Weight feature="gtm_revenue_lift" value="0.32" />
+      <Weight feature="tier=enterprise" value="190.0" />
+      <Weight feature="tier=business" value="110.0" />
+      <Weight feature="tier=growth" value="50.0" />
+      <Weight feature="region=global" value="95.0" />
+      <Weight feature="region=na" value="48.0" />
+      <Weight feature="billing=annual" value="35.0" />
+      <Weight feature="launch_month__peak" value="25.0" />
+    </Rule>
+  </Rules>
+</StampSpec>

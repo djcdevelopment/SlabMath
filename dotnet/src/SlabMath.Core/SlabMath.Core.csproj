@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>SlabMath.Core</RootNamespace>
+    <AssemblyName>SlabMath.Core</AssemblyName>
+  </PropertyGroup>
+</Project>

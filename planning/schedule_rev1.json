@@ -1,0 +1,212 @@
+{
+  "solver": "OR-Tools CP-SAT",
+  "status": "OPTIMAL",
+  "max_parallel_lanes": 3,
+  "makespan_min": 54,
+  "total_effort_min": 98,
+  "parallelism_speedup": 1.81,
+  "critical_path_ids": [
+    "T01",
+    "T02",
+    "T04",
+    "T05",
+    "T06",
+    "T07",
+    "T08",
+    "T09"
+  ],
+  "tasks": [
+    {
+      "id": "T01",
+      "segment": "S1_Framing_Contracts",
+      "title": "Freeze StampSpec, .slab binary, and ResultGraph v1 schemas + 3 presets",
+      "lane": "architect",
+      "duration_min": 8,
+      "impact": 10,
+      "why": "Interchangeable Python/C#/JS/JSON/XML/XLSX stages fail without one strict shared contract.",
+      "outcome": "schemas/*.json, docs/SPEC-SLAB-FORMAT.md, examples/*.json + *.xml",
+      "success_metric": "All 3 presets validate cleanly; deterministic feature & symmetric INT4/INT8 math locked.",
+      "deps": [],
+      "risk": "Nonlinear spreadsheet formulas may need derived basis ops.",
+      "status": "pending",
+      "actual_min": null,
+      "start_min": 0,
+      "end_min": 8,
+      "slack_min": 0,
+      "critical_path": true
+    },
+    {
+      "id": "T02",
+      "segment": "S2_Python_NPU_Engine",
+      "title": "Implement Python stamper, INT4/INT8/FP64 engines, OpenVINO NPU runner & CLI",
+      "lane": "python_npu",
+      "duration_min": 14,
+      "impact": 10,
+      "why": "Fast prototyping + real Arrow Lake NPU hardware proof (INT4 & INT8) grounds every claim in truth.",
+      "outcome": "python/slabmath/* (stamper, slab_io, engines, npu_openvino, projector, exporters, cli)",
+      "success_metric": "Runs 65,536 scenarios on live Intel AI Boost NPU (INT4 & INT8) with zero error against FP64 audit.",
+      "deps": [
+        "T01"
+      ],
+      "risk": "OpenVINO NPU INT4 packing or dynamic shape limits may require padding K/N.",
+      "status": "pending",
+      "actual_min": null,
+      "start_min": 8,
+      "end_min": 22,
+      "slack_min": 0,
+      "critical_path": true
+    },
+    {
+      "id": "T03",
+      "segment": "S3_DotNet_Production",
+      "title": "Implement C# .NET 10 SlabMath.Core, SIMD engine, zero-dep XLSX/JSON/XML IO & CLI",
+      "lane": "dotnet_core",
+      "duration_min": 16,
+      "impact": 9,
+      "why": "Derek prefers prototyping in Python and writing durable user tools in C# (.NET 10, zero-friction CLI).",
+      "outcome": "dotnet/src/SlabMath.Core, dotnet/src/SlabMath.Cli, dotnet/tests/SlabMath.Tests",
+      "success_metric": "dotnet build/test pass with TreatWarningsAsErrors=true; reads/writes genuine .xlsx, .json, .xml, .slab.",
+      "deps": [
+        "T01"
+      ],
+      "risk": "Zero-dependency OpenXML .xlsx parser/writer must handle sharedStrings and numeric styles cleanly.",
+      "status": "pending",
+      "actual_min": null,
+      "start_min": 8,
+      "end_min": 24,
+      "slack_min": 2,
+      "critical_path": false
+    },
+    {
+      "id": "T04",
+      "segment": "S4_Web_Interactive",
+      "title": "Build GitHub Pages interactive Spreadsheet-Stamp-Slab-ObjectGraph-Visual app",
+      "lane": "web_surface",
+      "duration_min": 18,
+      "impact": 10,
+      "why": "Primary landing page for LinkedIn & GitHub: must deliver the 30-second visceral 'aha!' with zero install.",
+      "outcome": "docs/index.html, docs/styles.css, docs/js/{slab-engine.js,presets.js,charts.js,app.js}",
+      "success_metric": "Evaluates 65,536 scenarios in browser, animates stamp press, shows JSON/XML/XLSX Object Graph, copies Light Prompts.",
+      "deps": [
+        "T01"
+      ],
+      "risk": "65,536-row browser execution must stay responsive (<150ms or off-thread worker) and clear on mobile/desktop.",
+      "status": "pending",
+      "actual_min": null,
+      "start_min": 8,
+      "end_min": 26,
+      "slack_min": 0,
+      "critical_path": true
+    },
+    {
+      "id": "T05",
+      "segment": "S2_Python_NPU_Engine",
+      "title": "Capture live Arrow Lake NPU vs CPU vs INT4/INT8 benchmark receipts (SHA-256)",
+      "lane": "python_npu",
+      "duration_min": 6,
+      "impact": 9,
+      "why": "Real verifiable receipts (ms, cells/s, compression, quantization error) separate proof from hype.",
+      "outcome": "benchmarks/arrow-lake-npu-receipt.v1.json + embedded into docs/data/npu-receipt.json",
+      "success_metric": "Live OpenVINO NPU INT4 + INT8 + CPU NumPy measurements recorded with SHA-256 receipt and JEPA :18097 healthy.",
+      "deps": [
+        "T02"
+      ],
+      "risk": "NPU compilation warmup vs steady-state must be reported honestly as separate columns.",
+      "status": "pending",
+      "actual_min": null,
+      "start_min": 22,
+      "end_min": 28,
+      "slack_min": 0,
+      "critical_path": true
+    },
+    {
+      "id": "T06",
+      "segment": "S5_Parity_Validation",
+      "title": "Run 4-way cross-engine parity & interchangeability suite (Python, NPU, C#, JS)",
+      "lane": "qa_verify",
+      "duration_min": 10,
+      "impact": 10,
+      "why": "Proves every pipeline stage is genuinely interchangeable: Python/C# .slab & JSON/XML/XLSX round-trips match.",
+      "outcome": "tests/test_cross_engine_parity.py + benchmarks/parity-receipt.v1.json",
+      "success_metric": "Exact integer INT8/INT4 parity across Python NumPy, C# .NET 10, JS Node, and bounded match on Arrow Lake NPU.",
+      "deps": [
+        "T02",
+        "T03",
+        "T04"
+      ],
+      "risk": "Floating-point rounding ties at 0.5 during quantization can cause +/-1 LSB drift unless tie-breaking is unified.",
+      "status": "pending",
+      "actual_min": null,
+      "start_min": 26,
+      "end_min": 36,
+      "slack_min": 0,
+      "critical_path": true
+    },
+    {
+      "id": "T07",
+      "segment": "S4_Web_Interactive",
+      "title": "Wire live NPU receipts, Light Prompts kit, XLSX export & degraded-mode honesty in Pages",
+      "lane": "web_surface",
+      "duration_min": 8,
+      "impact": 9,
+      "why": "Closes the loop from browser demo -> user's own AI agent prompt -> local NPU/C# execution with zero hype.",
+      "outcome": "Updated docs/ with live receipts, copyable Light Prompts, CSV/JSON/XML/XLSX import-export, and inline error audits",
+      "success_metric": "Cold visitor can paste an agent-generated JSON/XML/CSV spec and immediately see stamped results + visuals.",
+      "deps": [
+        "T04",
+        "T05"
+      ],
+      "risk": "Imported malformed agent JSON/XML must fail loudly with actionable field-level guidance (SG8).",
+      "status": "pending",
+      "actual_min": null,
+      "start_min": 28,
+      "end_min": 36,
+      "slack_min": 0,
+      "critical_path": true
+    },
+    {
+      "id": "T08",
+      "segment": "S5_Parity_Validation",
+      "title": "Visual browser QA, cold-visitor cognitive walkthrough & solo validation audit",
+      "lane": "qa_verify",
+      "duration_min": 10,
+      "impact": 9,
+      "why": "Verification != Validation (design-methodology I4): prove layout, readability, interactions & 30s comprehension.",
+      "outcome": "Real headless Firefox captures, DOM/JS smoke tests, Form/Setup/Substance audit receipt",
+      "success_metric": "Zero console errors, verified desktop + mobile renders, 3-mode cognitive check (2PM/3AM/3-week) documented.",
+      "deps": [
+        "T06",
+        "T07"
+      ],
+      "risk": "Chart text overlap or dense layout on smaller screens may require layout tuning.",
+      "status": "pending",
+      "actual_min": null,
+      "start_min": 36,
+      "end_min": 46,
+      "slack_min": 0,
+      "critical_path": true
+    },
+    {
+      "id": "T09",
+      "segment": "S6_GitHub_Release_Ready",
+      "title": "Author README, GitHub Actions (Pages + CI), LinkedIn launch kit & final CP-SAT retro",
+      "lane": "architect",
+      "duration_min": 8,
+      "impact": 9,
+      "why": "Makes the repo immediately publishable to GitHub + Pages + LinkedIn with clean cold-start orientation.",
+      "outcome": "README.md, .github/workflows/{pages.yml,ci.yml}, docs/PROMPTS.md, planning/PLAN.md (final rev)",
+      "success_metric": "Clean git history, reproducible 1-command local checks, zero unverified claims.",
+      "deps": [
+        "T08"
+      ],
+      "risk": "CI workflow must match repo directory structure and GitHub Pages branch/artifact rules.",
+      "status": "pending",
+      "actual_min": null,
+      "start_min": 46,
+      "end_min": 54,
+      "slack_min": 0,
+      "critical_path": true
+    }
+  ],
+  "revision": 1
+}

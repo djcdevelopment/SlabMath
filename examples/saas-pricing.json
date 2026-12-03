@@ -1,0 +1,267 @@
+{
+  "schemaVersion": "slabmath.stamp-spec.v1",
+  "id": "saas-pricing-launch",
+  "title": "SaaS Pricing & Launch Planner",
+  "description": "Stamp 65,536 combinations of plan tier, region, launch month, seat price, discount, team size, and billing cycle against 8 financial and risk scoring lenses.",
+  "precision": "int8",
+  "maxPermutations": 65536,
+  "primaryObjectives": ["net_profit_base", "execution_risk"],
+  "wheels": [
+    {
+      "id": "tier",
+      "label": "Plan Tier",
+      "kind": "category",
+      "options": [
+        { "value": "starter", "label": "Starter", "numeric": 1.0 },
+        { "value": "growth", "label": "Growth", "numeric": 2.0 },
+        { "value": "business", "label": "Business", "numeric": 3.0 },
+        { "value": "enterprise", "label": "Enterprise", "numeric": 4.0 }
+      ]
+    },
+    {
+      "id": "region",
+      "label": "Launch Region",
+      "kind": "category",
+      "options": [
+        { "value": "na", "label": "North America", "numeric": 1.0 },
+        { "value": "eu", "label": "Europe (GDPR)", "numeric": 2.0 },
+        { "value": "apac", "label": "APAC", "numeric": 3.0 },
+        { "value": "global", "label": "Global Simultaneous", "numeric": 4.0 }
+      ]
+    },
+    {
+      "id": "launch_month",
+      "label": "Launch Month",
+      "kind": "date_range",
+      "start": "2027-05",
+      "step": "month",
+      "count": 8
+    },
+    {
+      "id": "price_usd",
+      "label": "Seat Price ($/mo)",
+      "kind": "value_range",
+      "min": 24,
+      "max": 164,
+      "steps": 8,
+      "unit": "$"
+    },
+    {
+      "id": "discount_pct",
+      "label": "Launch Discount (%)",
+      "kind": "value_range",
+      "min": 0,
+      "max": 30,
+      "steps": 4,
+      "unit": "%"
+    },
+    {
+      "id": "team_size",
+      "label": "Go-To-Market Team",
+      "kind": "value_range",
+      "min": 4,
+      "max": 18,
+      "steps": 8,
+      "unit": "people"
+    },
+    {
+      "id": "billing",
+      "label": "Billing Cadence",
+      "kind": "category",
+      "options": [
+        { "value": "monthly", "label": "Monthly", "numeric": 1.0 },
+        { "value": "annual", "label": "Annual Prepay", "numeric": 2.0 }
+      ]
+    }
+  ],
+  "derivedFeatures": [
+    {
+      "id": "realized_price",
+      "label": "Net Realized Price ($)",
+      "op": "scaled_diff",
+      "args": ["price_usd", "discount_pct"]
+    },
+    {
+      "id": "gtm_revenue_lift",
+      "label": "GTM Revenue Lift",
+      "op": "net_revenue",
+      "args": ["price_usd", "discount_pct", "team_size"]
+    },
+    {
+      "id": "high_price_flag",
+      "label": "Premium Price (> $100)",
+      "op": "step_gt",
+      "args": ["price_usd"],
+      "threshold": 100
+    },
+    {
+      "id": "deep_discount_flag",
+      "label": "Deep Discount (> 20%)",
+      "op": "step_gt",
+      "args": ["discount_pct"],
+      "threshold": 20
+    }
+  ],
+  "rules": [
+    {
+      "id": "net_profit_base",
+      "label": "Net Profit (Base Case)",
+      "unit": "$k",
+      "goal": "maximize",
+      "bias": 40.0,
+      "weights": {
+        "realized_price": 1.85,
+        "gtm_revenue_lift": 0.24,
+        "team_size": -14.5,
+        "tier=starter": -35.0,
+        "tier=growth": 42.0,
+        "tier=business": 96.0,
+        "tier=enterprise": 148.0,
+        "region=na": 45.0,
+        "region=eu": 24.0,
+        "region=apac": 18.0,
+        "region=global": 82.0,
+        "launch_month__peak": 38.0,
+        "billing=annual": 52.0,
+        "high_price_flag": -22.0,
+        "deep_discount_flag": -44.0
+      }
+    },
+    {
+      "id": "net_profit_recession",
+      "label": "Net Profit (Downturn Stress)",
+      "unit": "$k",
+      "goal": "maximize",
+      "bias": 10.0,
+      "weights": {
+        "realized_price": 1.1,
+        "gtm_revenue_lift": 0.14,
+        "team_size": -18.0,
+        "tier=starter": 15.0,
+        "tier=growth": 36.0,
+        "tier=business": 48.0,
+        "tier=enterprise": 22.0,
+        "region=na": 25.0,
+        "region=eu": 10.0,
+        "region=apac": 12.0,
+        "region=global": -18.0,
+        "launch_month__peak": 22.0,
+        "billing=annual": 68.0,
+        "high_price_flag": -75.0,
+        "deep_discount_flag": -15.0
+      },
+      "constraint": { "min": 0.0, "max": null }
+    },
+    {
+      "id": "execution_risk",
+      "label": "Execution & Churn Risk",
+      "unit": "pts",
+      "goal": "minimize",
+      "bias": 12.0,
+      "weights": {
+        "tier=starter": 4.0,
+        "tier=growth": 9.0,
+        "tier=business": 16.0,
+        "tier=enterprise": 28.0,
+        "region=na": 5.0,
+        "region=eu": 15.0,
+        "region=apac": 18.0,
+        "region=global": 34.0,
+        "launch_month": -0.8,
+        "launch_month__peak": 6.0,
+        "price_usd": 0.12,
+        "discount_pct": 0.35,
+        "team_size": -0.9,
+        "billing=monthly": 11.0,
+        "high_price_flag": 14.0,
+        "deep_discount_flag": 10.0
+      },
+      "constraint": { "min": null, "max": 68.0 }
+    },
+    {
+      "id": "cash_burn",
+      "label": "6-Month Cash Burn",
+      "unit": "$k",
+      "goal": "minimize",
+      "bias": 55.0,
+      "weights": {
+        "team_size": 21.0,
+        "tier=enterprise": 65.0,
+        "tier=business": 30.0,
+        "region=eu": 28.0,
+        "region=apac": 35.0,
+        "region=global": 95.0,
+        "billing=annual": -48.0,
+        "discount_pct": 1.2
+      },
+      "constraint": { "min": null, "max": 420.0 }
+    },
+    {
+      "id": "gross_margin_pts",
+      "label": "Margin Health Score",
+      "unit": "pts",
+      "goal": "maximize",
+      "bias": 48.0,
+      "weights": {
+        "realized_price": 0.34,
+        "discount_pct": -0.95,
+        "tier=enterprise": 10.0,
+        "tier=business": 8.0,
+        "tier=starter": -6.0,
+        "billing=annual": 9.0,
+        "deep_discount_flag": -14.0
+      }
+    },
+    {
+      "id": "adoption_velocity",
+      "label": "Adoption Velocity",
+      "unit": "pts",
+      "goal": "maximize",
+      "bias": 50.0,
+      "weights": {
+        "price_usd": -0.32,
+        "discount_pct": 0.85,
+        "team_size": 2.4,
+        "tier=starter": 18.0,
+        "tier=growth": 14.0,
+        "tier=enterprise": -16.0,
+        "region=global": 22.0,
+        "region=na": 12.0,
+        "launch_month__peak": 15.0,
+        "billing=monthly": 10.0
+      }
+    },
+    {
+      "id": "payback_score",
+      "label": "Capital Efficiency",
+      "unit": "pts",
+      "goal": "maximize",
+      "bias": 35.0,
+      "weights": {
+        "realized_price": 0.42,
+        "team_size": -1.8,
+        "billing=annual": 26.0,
+        "region=global": -14.0,
+        "tier=growth": 12.0,
+        "tier=business": 16.0
+      }
+    },
+    {
+      "id": "upside_expansion",
+      "label": "Year-2 Expansion Upside",
+      "unit": "$k",
+      "goal": "maximize",
+      "bias": 25.0,
+      "weights": {
+        "gtm_revenue_lift": 0.32,
+        "tier=enterprise": 190.0,
+        "tier=business": 110.0,
+        "tier=growth": 50.0,
+        "region=global": 95.0,
+        "region=na": 48.0,
+        "billing=annual": 35.0,
+        "launch_month__peak": 25.0
+      }
+    }
+  ]
+}

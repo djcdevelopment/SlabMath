@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SlabMath — Turn Your Laptop's NPU Into a Spreadsheet Printing Press</title>
+  <meta name="description" content="Spin spreadsheet columns like a library date stamp, pack 65,536 rows into an INT4/INT8 slab, multiply Spreadsheet x Spreadsheet, project to a typed Object Graph, and explore decision visuals." />
+  <link rel="stylesheet" href="./styles.css" />
+  <script>
+    (function () {
+      try {
+        var qp = new URLSearchParams(location.search || "");
+        var qs = qp.get("skin");
+        var saved = localStorage.getItem("slabmath-skin");
+        if (qs === "dark" || (!qs && saved === "dark")) {
+          document.documentElement.dataset.skin = "dark";
+        }
+      } catch (_e) {}
+    })();
+  </script>
+</head>
+<body>
+  <header class="top-nav">
+    <div class="container top-nav-inner">
+      <a class="brand" href="#press">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span>SlabMath</span>
+        <span class="brand-tag">v1 Spec</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary sections">
+        <a href="#press">Stamp Press</a>
+        <a href="#pipeline">5-Stage Pipeline</a>
+        <a href="#visuals">Object Graph &amp; Visuals</a>
+        <a href="#prompts">Prompt Your Agent</a>
+        <a href="#local-npu">Run on Your NPU</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="skinToggleBtn" class="btn btn-sm" type="button" aria-pressed="false" title="Switch light and dark theme">
+          Dark Mode
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HERO + INTERACTIVE LIBRARY DATE STAMP PRESS -->
+    <section id="press" class="section hero-section">
+      <div class="container">
+        <div class="hero-copy">
+          <h1>Your laptop's NPU sits at 0% all day. Think of it as a spreadsheet printing press.</h1>
+          <p class="hero-lead">
+            Spin spreadsheet columns (dropdowns, date ranges, value ranges) like a rotating library date stamp, pack up to 65,536 scenarios into an <code>INT4</code>/<code>INT8</code> slab, multiply <strong>Spreadsheet &times; Spreadsheet = Output Spreadsheet</strong>, project to a typed Object Graph, and inspect trade-offs cleanly.
+          </p>
+        </div>
+
+        <div class="press-box" aria-live="polite">
+          <div class="press-toolbar">
+            <div class="pill-group" role="group" aria-label="Example scenarios">
+              <span class="pill-label">Preset</span>
+              <div id="presetPills" class="pill-group"></div>
+            </div>
+
+            <div class="pill-group" role="group" aria-label="Numeric precision">
+              <span class="pill-label">Precision</span>
+              <div id="precisionGroup" class="segmented">
+                <button class="seg-btn" type="button" data-precision="int4">INT4 (4-bit)</button>
+                <button class="seg-btn active" type="button" data-precision="int8">INT8 (8-bit)</button>
+                <button class="seg-btn" type="button" data-precision="fp64">FP64 (Exact)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="press-body">
+            <div class="press-meta-row">
+              <div class="press-title-block">
+                <h2 id="activeSpecTitle">Loading preset...</h2>
+                <p id="activeSpecDesc"></p>
+              </div>
+              <div class="press-cta-row">
+                <button id="stampRunBtn" class="btn btn-primary" type="button">Stamp &amp; Multiply</button>
+                <button id="resetPresetBtn" class="btn" type="button">Reset Preset</button>
+              </div>
+            </div>
+
+            <!-- Rotating Library Date Stamp Drums -->
+            <div class="stamp-rail-wrap">
+              <div class="stamp-rail-head">
+                <span class="stamp-rail-caption">Rotating Stamp Wheels &middot; Rightmost Drum Spins Fastest</span>
+                <span id="stampFormulaPill" class="stamp-formula">0 wheels</span>
+              </div>
+              <div id="stampWheelsStrip" class="stamp-wheels-strip"></div>
+            </div>
+
+            <!-- Instant Live Metrics Strip -->
+            <div class="metrics-strip">
+              <div class="metric-box">
+                <span class="metric-label">Scenarios Stamped</span>
+                <span id="metricScenarios" class="metric-val">--</span>
+                <span id="metricSampling" class="metric-sub">--</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Evaluated Cells</span>
+                <span id="metricCells" class="metric-val">--</span>
+                <span id="metricShape" class="metric-sub">--</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Live Browser Time</span>
+                <span id="metricBrowserTime" class="metric-val">--</span>
+                <span id="metricBrowserRate" class="metric-sub">Measured in your browser JS</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Slab Size vs FP64</span>
+                <span id="metricSlabSize" class="metric-val">--</span>
+                <span id="metricCompression" class="metric-sub">--</span>
+              </div>
+              <div class="metric-box">
+                <span class="metric-label">Feasible Plans</span>
+                <span id="metricFeasible" class="metric-val">--</span>
+                <span id="metricBestPlan" class="metric-sub">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 5-STAGE INTERCHANGEABLE PIPELINE WORKBENCH -->
+    <section id="pipeline" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Architecture &middot; Decoupled Contracts</span>
+            <h2>5-Stage Interchangeable Pipeline Workbench</h2>
+            <p class="section-sub">
+              Every stage speaks a typed, cross-language contract. Click any stage below to inspect or edit live inputs, integer slabs, quantization error against exact FP64, and typed Object Graph exports.
+            </p>
+          </div>
+          <span id="pipelineReceiptTag" class="badge badge-muted">Receipt: pending</span>
+        </div>
+
+        <div id="pipelineRail" class="pipeline-rail" role="tablist" aria-label="SlabMath 5 pipeline stages">
+          <button class="stage-node active" type="button" role="tab" aria-selected="true" data-stage="stage1">
+            <span class="stage-num">Stage 1</span>
+            <span class="stage-title">Spreadsheet Schema</span>
+            <span class="stage-contract">StampSpec v1 (JSON/XML/XLSX)</span>
+          </button>
+          <button class="stage-node" type="button" role="tab" aria-selected="false" data-stage="stage23" data-focus="slab">
+            <span class="stage-num">Stage 2</span>
+            <span class="stage-title">INT4 / INT8 Slab</span>
+            <span class="stage-contract">SLAB0001 Binary Pack</span>
+          </button>
+          <button class="stage-node" type="button" role="tab" aria-selected="false" data-stage="stage23" data-focus="silicon">
+            <span class="stage-num">Stage 3</span>
+            <span class="stage-title">Multiply (A &times; B = C)</span>
+            <span class="stage-contract">Browser JS &harr; OpenVINO NPU</span>
+          </button>
+          <button class="stage-node" type="button" role="tab" aria-selected="false" data-stage="stage4">
+            <span class="stage-num">Stage 4</span>
+            <span class="stage-title">Typed Object Graph</span>
+            <span class="stage-contract">ResultGraph v1 (JSON/XML/XLSX)</span>
+          </button>
+          <button class="stage-node" type="button" role="tab" aria-selected="false" data-stage="stage5">
+            <span class="stage-num">Stage 5</span>
+            <span class="stage-title">Decision Visuals</span>
+            <span class="stage-contract">Render-Only From Graph</span>
+          </button>
+        </div>
+
+        <div class="workbench-panel">
+          <!-- STAGE 1 PANE -->
+          <div id="pane-stage1" class="stage-pane active" role="tabpanel">
+            <div class="pane-header">
+              <div>
+                <h3>Stage 1 &middot; Editable Spreadsheet Wheels &amp; Scoring Lenses</h3>
+                <p>Adjust range steps, max stamped rows, rule weights, or constraint limits below. Every edit stays in-memory and re-stamps cleanly on demand.</p>
+              </div>
+              <div class="inline-controls">
+                <label for="maxPermInput" class="metric-label">Max Stamped Rows:</label>
+                <input id="maxPermInput" class="table-input" type="number" min="16" max="65536" step="256" value="65536" />
+                <button id="applyStage1Btn" class="btn btn-primary btn-sm" type="button">Apply &amp; Re-Stamp</button>
+              </div>
+            </div>
+
+            <div class="stack-md">
+              <div>
+                <div class="export-bar">
+                  <h4>Spreadsheet Columns (Stamp Wheels)</h4>
+                  <span id="stage1ComboSummary" class="badge badge-primary">--</span>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Column</th>
+                        <th>Kind</th>
+                        <th>Options / Range Editor</th>
+                        <th class="num-cell">Slots</th>
+                      </tr>
+                    </thead>
+                    <tbody id="wheelsEditorBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <div class="export-bar">
+                  <h4>Rules &amp; What-If Lenses (Matrix B)</h4>
+                  <span class="badge badge-muted">Edit bias, constraints, or primary weights</span>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Rule / Lens</th>
+                        <th>Goal</th>
+                        <th class="num-cell">Bias</th>
+                        <th class="num-cell">Min Limit</th>
+                        <th class="num-cell">Max Limit</th>
+                        <th>Top Feature Weights (Editable)</th>
+                      </tr>
+                    </thead>
+                    <tbody id="rulesEditorBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <div class="export-bar">
+                  <h4>Serialized StampSpec v1 Contract</h4>
+                  <div class="inline-controls">
+                    <div id="stage1FormatGroup" class="segmented">
+                      <button class="seg-btn active" type="button" data-spec-fmt="json">JSON</button>
+                      <button class="seg-btn" type="button" data-spec-fmt="xml">XML</button>
+                    </div>
+                    <button id="copySpecSourceBtn" class="btn btn-sm" type="button">Copy Spec</button>
+                  </div>
+                </div>
+                <pre id="stage1SourcePre" class="code-viewer"></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- STAGE 2 & 3 PANE -->
+          <div id="pane-stage23" class="stage-pane" role="tabpanel">
+            <div class="stack-md">
+              <div id="slabMatrixAnchor">
+                <div class="pane-header">
+                  <div>
+                    <h3>Stage 2 &middot; Live Integer Slab Tile Matrix (<code>A_slab &times; B_slab = C_slab</code>)</h3>
+                    <p>Real signed integer tiles sampled directly from the currently stamped slab (<code>-7..+7</code> in INT4, <code>-127..+127</code> in INT8) before dequantization to spreadsheet units.</p>
+                  </div>
+                  <span id="slabPrecisionBadge" class="badge badge-primary">INT8</span>
+                </div>
+                <div id="slabMatrixPreview" class="slab-preview-wrap"></div>
+              </div>
+
+              <div>
+                <div class="pane-header">
+                  <div>
+                    <h3>Stage 3a &middot; Quantization Accuracy Audit vs. Exact FP64 Oracle</h3>
+                    <p>Every browser run audits quantized outputs against exact 64-bit floating-point math on sampled rows so approximation bounds stay transparent.</p>
+                  </div>
+                  <span id="auditSampleBadge" class="badge badge-muted">Oracle sample: --</span>
+                </div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Rule / KPI</th>
+                        <th class="num-cell">Max Abs Error</th>
+                        <th class="num-cell">RMSE</th>
+                        <th class="num-cell">Normalized MAE</th>
+                        <th class="num-cell">Top-10 Rank Match</th>
+                        <th class="num-cell">Spearman Rank Corr.</th>
+                      </tr>
+                    </thead>
+                    <tbody id="quantAuditBody"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div id="siliconProofAnchor">
+                <div class="pane-header">
+                  <div>
+                    <h3>Stage 3b &middot; Side-by-Side Silicon Proof (Live Browser CPU vs. Verified Arrow Lake NPU)</h3>
+                    <p>Your browser runs real JavaScript locally on this tab; the right panel shows verified Intel Core Ultra 9 285K NPU hardware receipts from OpenVINO—kept strictly separate and never faked.</p>
+                  </div>
+                  <span id="npuReceiptStatusBadge" class="badge badge-warning">Checking receipt...</span>
+                </div>
+
+                <div class="silicon-grid">
+                  <div class="silicon-card">
+                    <div class="silicon-card-head">
+                      <h4>Your Live Browser Execution</h4>
+                      <span class="badge badge-primary">Live Local JS</span>
+                    </div>
+                    <div class="silicon-kv">
+                      <div class="kv-item">
+                        <div class="kv-label">Backend / Precision</div>
+                        <div id="silBrowserBackend" class="kv-value">--</div>
+                      </div>
+                      <div class="kv-item">
+                        <div class="kv-label">Compute Matrix Multiply</div>
+                        <div id="silBrowserComputeMs" class="kv-value">--</div>
+                      </div>
+                      <div class="kv-item">
+                        <div class="kv-label">Evaluated Cells</div>
+                        <div id="silBrowserCells" class="kv-value">--</div>
+                      </div>
+                      <div class="kv-item">
+                        <div class="kv-label">Throughput</div>
+                        <div id="silBrowserRate" class="kv-value">--</div>
+                      </div>
+                    </div>
+                    <div id="silBrowserMeta" class="receipt-meta">Waiting for first stamp run...</div>
+                  </div>
+
+                  <div class="silicon-card">
+                    <div class="silicon-card-head">
+                      <h4>Verified Intel Arrow Lake NPU Hardware</h4>
+                      <span id="silNpuSourceTag" class="badge badge-muted">Reference Receipt</span>
+                    </div>
+                    <div class="silicon-kv">
+                      <div class="kv-item">
+                        <div class="kv-label">NPU INT4 Steady-State</div>
+                        <div id="silNpuInt4Ms" class="kv-value">1.54 ms</div>
+                      </div>
+                      <div class="kv-item">
+                        <div class="kv-label">NPU INT8 Steady-State</div>
+                        <div id="silNpuInt8Ms" class="kv-value">1.68 ms</div>
+                      </div>
+                      <div class="kv-item">
+                        <div class="kv-label">4.19M-Cell Throughput</div>
+                        <div id="silNpuRate" class="kv-value">2.72B cells/s</div>
+                      </div>
+                      <div class="kv-item">
+                        <div class="kv-label">Workload &amp; Device</div>
+                        <div id="silNpuDevice" class="kv-value">Core Ultra 9 285K NPU</div>
+                      </div>
+                    </div>
+                    <div id="silNpuMeta" class="receipt-meta">Loading ./data/npu-receipt.json...</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STAGE 4 PANE -->
+          <div id="pane-stage4" class="stage-pane" role="tabpanel">
+            <div class="pane-header">
+              <div>
+                <h3>Stage 4 &middot; Typed Object Graph (<code>ResultGraph v1</code>) &mdash; Built Before Any Chart</h3>
+                <p>Inspect the canonical projected graph emitted after matrix multiplication, or download it directly into Excel, XML, CSV, or JSON.</p>
+              </div>
+              <span id="stage4ByteTag" class="badge badge-muted">--</span>
+            </div>
+
+            <div class="callout callout-info">
+              <strong>Why project raw matrix <code>C</code> into a typed Object Graph BEFORE visualization?</strong>
+              Raw quantized matrices are great for silicon throughput and terrible for humans or business systems. Projecting <code>C</code> into <code>ResultGraph v1</code> first gives you one durable, typed contract—so JSON, XML, Excel <code>.xlsx</code>, Python, C# <code>.NET 10</code>, Rust, and any chart library swap cleanly without rewriting math.
+            </div>
+
+            <div class="export-bar">
+              <div id="stage4FormatGroup" class="segmented">
+                <button class="seg-btn active" type="button" data-graph-fmt="json">JSON</button>
+                <button class="seg-btn" type="button" data-graph-fmt="xml">XML</button>
+                <button class="seg-btn" type="button" data-graph-fmt="csv">CSV</button>
+              </div>
+              <div class="inline-controls">
+                <button id="dlXlsxBtn" class="btn btn-primary btn-sm" type="button">Download Excel .xlsx</button>
+                <button id="dlJsonBtn" class="btn btn-sm" type="button">Download .json</button>
+                <button id="dlXmlBtn" class="btn btn-sm" type="button">Download .xml</button>
+                <button id="dlCsvBtn" class="btn btn-sm" type="button">Download .csv</button>
+                <button id="copyGraphPreviewBtn" class="btn btn-sm" type="button">Copy Preview</button>
+              </div>
+            </div>
+
+            <pre id="stage4PreviewPre" class="code-viewer"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. STAGE 5: DECISION VISUALS (STRICTLY RENDERED FROM RESULTGRAPH V1) -->
+    <section id="visuals" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Stage 5 &middot; Render-Only Surface</span>
+            <h2>Decision Visuals (Projected Strictly From <code>ResultGraph v1</code>)</h2>
+            <p class="section-sub">
+              Click any Pareto point, heatmap cell, or spreadsheet row below to pin that scenario into the detail strip—zero modal popups, zero layout jumps.
+            </p>
+          </div>
+          <span id="visualsSourceTag" class="badge badge-success">Source: ResultGraph v1</span>
+        </div>
+
+        <!-- Fixed-geometry Selected Scenario Detail Strip -->
+        <div id="selectedScenarioStrip" class="selected-strip" aria-live="polite">
+          <div class="selected-strip-top">
+            <div class="selected-strip-title">
+              <strong id="selScenarioHeading">Selected Scenario</strong>
+              <span id="selFeasibleBadge" class="badge badge-success">Feasible</span>
+              <span id="selConstraintNote" class="metric-sub"></span>
+            </div>
+            <span class="metric-sub">Click any dot, heatmap cell, or table row to inspect</span>
+          </div>
+          <div id="selWheelChips" class="selected-chips"></div>
+          <div id="selScorePills" class="selected-scores"></div>
+        </div>
+
+        <!-- 2-Column Interactive Chart Deck -->
+        <div class="grid-2" style="margin-bottom: 18px;">
+          <article class="chart-card">
+            <div class="chart-card-head">
+              <div>
+                <h3>Pareto Trade-Off Frontier</h3>
+                <p id="paretoSubtitle">Best non-dominated plans across the two primary objectives</p>
+              </div>
+              <span id="paretoCountBadge" class="badge badge-primary">0 frontier pts</span>
+            </div>
+            <div id="paretoChartStage" class="chart-stage"></div>
+          </article>
+
+          <article class="chart-card">
+            <div class="chart-card-head">
+              <div>
+                <h3>2D Pivot Heatmap</h3>
+                <p id="heatmapSubtitle">Best feasible outcome across the top 2 driving spreadsheet columns</p>
+              </div>
+              <span id="heatmapAxesBadge" class="badge badge-muted">--</span>
+            </div>
+            <div id="heatmapChartStage" class="chart-stage"></div>
+          </article>
+        </div>
+
+        <!-- Wheel Sensitivity Impact Bars -->
+        <article class="chart-card" style="margin-bottom: 18px;">
+          <div class="chart-card-head">
+            <div>
+              <h3>Which Spreadsheet Column Actually Moves the Needle?</h3>
+              <p id="sensitivitySubtitle">Mean primary-objective swing across each stamp wheel's options</p>
+            </div>
+            <span class="badge badge-muted">Sorted by impact spread</span>
+          </div>
+          <div id="sensitivityChartStage" class="chart-stage" style="min-height: 220px;"></div>
+        </article>
+
+        <!-- Top Ranked Feasible Scenarios Spreadsheet Table -->
+        <article class="chart-card">
+          <div class="chart-card-head">
+            <div>
+              <h3>Top Ranked Scenarios &middot; Spreadsheet View</h3>
+              <p>Familiar column grid of the winning stamped rows with all rule scores. Click a row to highlight it across the charts.</p>
+            </div>
+            <div class="inline-controls">
+              <label class="metric-label" for="tableSortSelect">Sort by:</label>
+              <select id="tableSortSelect" class="btn btn-sm" aria-label="Sort top scenarios"></select>
+              <label class="inline-controls" style="font-size: 0.82rem; cursor: pointer;">
+                <input id="feasibleOnlyToggle" type="checkbox" checked />
+                <span>Feasible only</span>
+              </label>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead id="topTableHead"></thead>
+              <tbody id="topTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. BRING YOUR OWN PROBLEM · PROMPT YOUR OWN AI AGENT -->
+    <section id="prompts" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Bring Your Own Problem &middot; Zero API Keys</span>
+            <h2>Prompt Your Own AI Agent, Then Drop the Output Right Here</h2>
+            <p class="section-sub">
+              Copy a Light Prompt into ChatGPT, Claude, Gemini, or Copilot to turn any plain-English business planning question into a valid <code>StampSpec v1</code> JSON, XML, or CSV—then paste or drop it below.
+            </p>
+          </div>
+        </div>
+
+        <div id="lightPromptCards" class="grid-3"></div>
+
+        <div class="import-studio">
+          <div class="pane-header">
+            <div>
+              <h3>Import / Paste Spec Studio (<code>.json</code>, <code>.xml</code>, or <code>.csv</code>)</h3>
+              <p>Fail-loud validation runs before stamping so schema mistakes surface immediately with exact line/field diagnostics.</p>
+            </div>
+            <div class="inline-controls">
+              <button id="pasteCurrentJsonBtn" class="btn btn-sm" type="button">Load Active JSON</button>
+              <button id="pasteCurrentXmlBtn" class="btn btn-sm" type="button">Load Active XML</button>
+              <button id="clearImportBtn" class="btn btn-sm btn-ghost" type="button">Clear</button>
+            </div>
+          </div>
+
+          <div id="specDropzone" class="dropzone">
+            <div>
+              <strong>Drop a <code>.json</code>, <code>.xml</code>, or <code>.csv</code> spec file here</strong>
+              <div class="metric-sub">Everything stays 100% local in your browser—no uploads, no trackers.</div>
+            </div>
+            <label class="btn btn-sm" for="specFileInput">Choose File</label>
+            <input id="specFileInput" type="file" accept=".json,.xml,.csv,.txt" hidden />
+          </div>
+
+          <textarea id="importSpecTextarea" class="spec-textarea" placeholder="Paste a StampSpec v1 JSON, &lt;StampSpec&gt; XML, or simple SlabMath CSV here..."></textarea>
+
+          <div id="importValidationBox" class="validation-box">
+            Paste or drop a spec above to validate against <code>slabmath.stamp-spec.v1</code>.
+          </div>
+
+          <div class="inline-controls" style="margin-top: 12px;">
+            <button id="validateImportBtn" class="btn" type="button">Validate Only</button>
+            <button id="loadAndStampBtn" class="btn btn-primary" type="button">Load &amp; Stamp Now</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SWAP ANY STAGE LOCALLY (PYTHON OPENVINO NPU & C# .NET 10) -->
+    <section id="local-npu" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">Local Hardware Execution &amp; Boundaries</span>
+            <h2>Swap Any Stage Locally on Your NPU or .NET Runtime</h2>
+            <p class="section-sub">
+              Download your edited spec from Stage 1 and run the exact same bit-deterministic <code>SLAB0001</code> contract locally on an Intel Arrow Lake NPU via OpenVINO or in C# <code>.NET 10</code>.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 18px;">
+          <div class="cmd-block">
+            <div class="cmd-head">
+              <h4>Python + Intel OpenVINO NPU</h4>
+              <button class="btn btn-sm copy-cmd-btn" type="button" data-copy-target="cmdPythonNpu">Copy</button>
+            </div>
+            <pre id="cmdPythonNpu" class="cmd-code">PYTHONPATH=python python3 -m slabmath run \
+  --input examples/saas-pricing.json \
+  --backend openvino-npu \
+  --precision int8 \
+  --out-json result-graph.json \
+  --out-xlsx result-workbook.xlsx</pre>
+            <p class="metric-sub">Runs Stage 2 packing + Stage 3 native Intel Arrow Lake NPU systolic multiply (<code>0.84–1.00 ms</code> for 65,536 rows) + Stage 4 typed Object Graph &amp; 4-sheet Excel export.</p>
+          </div>
+
+          <div class="cmd-block">
+            <div class="cmd-head">
+              <h4>C# / .NET 10 Cross-Language Runtime</h4>
+              <button class="btn btn-sm copy-cmd-btn" type="button" data-copy-target="cmdDotnet">Copy</button>
+            </div>
+            <pre id="cmdDotnet" class="cmd-code">dotnet run --project dotnet/src/SlabMath.Cli -c Release -- run \
+  --input examples/saas-pricing.json \
+  --precision int8 \
+  --out-json result-graph.json \
+  --out-xlsx result-workbook.xlsx</pre>
+            <p class="metric-sub">Zero external NuGet dependencies. Produces bit-identical quantized <code>INT8</code> / <code>INT4</code> slabs and binary <code>SLAB0001</code> files interchangeable with Python and browser JS.</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="callout callout-success" style="margin-bottom: 0;">
+            <strong>Where SlabMath Shines</strong>
+            <ul class="honesty-list">
+              <li>Combinatorial what-if grids (10k&ndash;262k rows) across dropdowns, schedules, prices, discounts, and capacity tiers.</li>
+              <li>Linear scoring lenses plus deterministic derived basis features (products, net revenue, threshold step flags, ratios).</li>
+              <li>Fast, repeatable multi-objective trade-off screening, Pareto frontiers, and sensitivity discovery under tight latency and power budgets.</li>
+            </ul>
+          </div>
+
+          <div class="callout callout-warn" style="margin-bottom: 0;">
+            <strong>Where SlabMath Intentionally Stops</strong>
+            <ul class="honesty-list">
+              <li>Stateful multi-step simulations where row <em>t</em> depends sequentially on row <em>t&minus;1</em> (use discrete-event or Monte Carlo engines instead).</li>
+              <li>Arbitrary recursive spreadsheet formulas, circular references, or solver-in-the-loop MIP constraints (use CP-SAT / LP solvers for exact global optima over continuous variables).</li>
+              <li>Ultra-high-dynamic-range accounting ledgers requiring cent-exact FP64 arithmetic—use <code>INT4</code>/<code>INT8</code> to shortlist, then verify finalists in <code>FP64</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>SlabMath v1 &middot; Open cross-language contract (<code>StampSpec v1</code> &rarr; <code>SLAB0001</code> &rarr; <code>ResultGraph v1</code>).</span>
+      <span>Runs 100% locally in your browser &middot; <a href="./SPEC-SLAB-FORMAT.md">Read Wire &amp; Math Spec</a></span>
+    </div>
+  </footer>
+
+  <script src="./js/slab-engine.js"></script>
+  <script src="./js/presets.js"></script>
+  <script src="./js/charts.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

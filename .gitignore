@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# .NET
+dotnet/**/bin/
+dotnet/**/obj/
+*.user
+
+# OS & scratch
+.DS_Store
+*.tmp
+tmp/
+planning/qa-captures/*.log

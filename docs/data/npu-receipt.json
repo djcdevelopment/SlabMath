@@ -1,0 +1,435 @@
+{
+  "schemaVersion": "slabmath.npu-benchmark-receipt.v1",
+  "generatedAtUtc": "2026-12-03T11:54:23.429223Z",
+  "environment": {
+    "hostCpu": "Intel(R) Core(TM) Ultra 9 285K",
+    "npuDevice": "Intel(R) AI Boost",
+    "availableOpenVinoDevices": [
+      "CPU",
+      "GPU.0",
+      "GPU.1",
+      "GPU.2",
+      "NPU"
+    ],
+    "openvinoVersion": "2026.4.0-22959-99c81491cc3-releases/2026/4",
+    "numpyVersion": "2.4.6",
+    "pythonVersion": "3.12.14"
+  },
+  "jepaDaemon18097Health": {
+    "url": "http://127.0.0.1:18097/health",
+    "online": true,
+    "status": "ok",
+    "encoderDevice": "NPU",
+    "requestsServed": 242,
+    "vramB70Xpu0Mib": 0.0,
+    "vramB70Xpu1Mib": 0.0
+  },
+  "workloads": {
+    "saasPricing": {
+      "specId": "saas-pricing-launch",
+      "specFile": "/home/derek/work/slabmath/examples/saas-pricing.json",
+      "shape": {
+        "N": 65536,
+        "K": 23,
+        "M": 8
+      },
+      "totalCartesianCombinations": 65536,
+      "evaluatedCells": 524288,
+      "runs": [
+        {
+          "backend": "numpy-fp64",
+          "device": "Intel(R) Core(TM) Ultra 9 285K",
+          "precision": "fp64",
+          "scenariosEvaluated": 65536,
+          "featureColumns": 23,
+          "ruleCount": 8,
+          "evaluatedCells": 524288,
+          "stampMs": 28.5664,
+          "compileMs": 0.0,
+          "steadyStateComputeMs": 2.9999,
+          "cellsPerSecond": 174766308.68,
+          "slabBytes": 12061159,
+          "fp64BaselineBytes": 12060096,
+          "memoryCompressionRatio": 1.0,
+          "quantizationAudit": {
+            "maxAbsError": 0.0,
+            "rmse": 0.0,
+            "normalizedMaePct": 0.0,
+            "top10Overlap": 1.0,
+            "top10OverlapCount": 10,
+            "feasibleTop10Overlap": 1.0,
+            "feasibleTop10OverlapCount": 10,
+            "spearmanApprox": 1.0,
+            "sampleRows": 4096
+          }
+        },
+        {
+          "backend": "numpy-int8",
+          "device": "Intel(R) Core(TM) Ultra 9 285K",
+          "precision": "int8",
+          "scenariosEvaluated": 65536,
+          "featureColumns": 23,
+          "ruleCount": 8,
+          "evaluatedCells": 524288,
+          "stampMs": 22.0627,
+          "compileMs": 0.0,
+          "steadyStateComputeMs": 4.2049,
+          "cellsPerSecond": 124686151.98,
+          "slabBytes": 1508575,
+          "fp64BaselineBytes": 12060096,
+          "memoryCompressionRatio": 7.994,
+          "quantizationAudit": {
+            "maxAbsError": 11.979177,
+            "rmse": 2.076957,
+            "normalizedMaePct": 0.176875,
+            "top10Overlap": 1.0,
+            "top10OverlapCount": 10,
+            "feasibleTop10Overlap": 1.0,
+            "feasibleTop10OverlapCount": 10,
+            "spearmanApprox": 0.999831,
+            "sampleRows": 4096
+          }
+        },
+        {
+          "backend": "numpy-int4",
+          "device": "Intel(R) Core(TM) Ultra 9 285K",
+          "precision": "int4",
+          "scenariosEvaluated": 65536,
+          "featureColumns": 23,
+          "ruleCount": 8,
+          "evaluatedCells": 524288,
+          "stampMs": 20.4473,
+          "compileMs": 0.0,
+          "steadyStateComputeMs": 4.1509,
+          "cellsPerSecond": 126308420.02,
+          "slabBytes": 754819,
+          "fp64BaselineBytes": 12060096,
+          "memoryCompressionRatio": 15.977,
+          "quantizationAudit": {
+            "maxAbsError": 238.639347,
+            "rmse": 42.105035,
+            "normalizedMaePct": 3.713866,
+            "top10Overlap": 0.2,
+            "top10OverlapCount": 2,
+            "feasibleTop10Overlap": 0.2,
+            "feasibleTop10OverlapCount": 2,
+            "spearmanApprox": 0.939366,
+            "sampleRows": 4096
+          }
+        },
+        {
+          "backend": "openvino-npu-int8",
+          "device": "Intel(R) AI Boost",
+          "precision": "int8",
+          "scenariosEvaluated": 65536,
+          "featureColumns": 23,
+          "ruleCount": 8,
+          "evaluatedCells": 524288,
+          "stampMs": 22.0627,
+          "compileMs": 71.0082,
+          "steadyStateComputeMs": 0.9969,
+          "cellsPerSecond": 525908600.12,
+          "slabBytes": 1508575,
+          "fp64BaselineBytes": 12060096,
+          "memoryCompressionRatio": 7.994,
+          "quantizationAudit": {
+            "maxAbsError": 12.067028,
+            "rmse": 2.077507,
+            "normalizedMaePct": 0.176925,
+            "top10Overlap": 1.0,
+            "top10OverlapCount": 10,
+            "feasibleTop10Overlap": 1.0,
+            "feasibleTop10OverlapCount": 10,
+            "spearmanApprox": 0.999832,
+            "sampleRows": 4096
+          }
+        },
+        {
+          "backend": "openvino-npu-int4",
+          "device": "Intel(R) AI Boost",
+          "precision": "int4",
+          "scenariosEvaluated": 65536,
+          "featureColumns": 23,
+          "ruleCount": 8,
+          "evaluatedCells": 524288,
+          "stampMs": 20.4473,
+          "compileMs": 78.5985,
+          "steadyStateComputeMs": 0.8762,
+          "cellsPerSecond": 598331879.04,
+          "slabBytes": 754819,
+          "fp64BaselineBytes": 12060096,
+          "memoryCompressionRatio": 15.977,
+          "quantizationAudit": {
+            "maxAbsError": 238.639347,
+            "rmse": 42.105035,
+            "normalizedMaePct": 3.713866,
+            "top10Overlap": 0.2,
+            "top10OverlapCount": 2,
+            "feasibleTop10Overlap": 0.2,
+            "feasibleTop10OverlapCount": 2,
+            "spearmanApprox": 0.939366,
+            "sampleRows": 4096
+          }
+        }
+      ]
+    },
+    "cloudFleetCost": {
+      "specId": "cloud-fleet-cost",
+      "specFile": "/home/derek/work/slabmath/examples/cloud-fleet-cost.json",
+      "shape": {
+        "N": 65536,
+        "K": 24,
+        "M": 6
+      },
+      "totalCartesianCombinations": 65536,
+      "evaluatedCells": 393216,
+      "runs": [
+        {
+          "backend": "numpy-fp64",
+          "device": "Intel(R) Core(TM) Ultra 9 285K",
+          "precision": "fp64",
+          "scenariosEvaluated": 65536,
+          "featureColumns": 24,
+          "ruleCount": 6,
+          "evaluatedCells": 393216,
+          "stampMs": 18.4639,
+          "compileMs": 0.0,
+          "steadyStateComputeMs": 2.9833,
+          "cellsPerSecond": 131806668.07,
+          "slabBytes": 12585099,
+          "fp64BaselineBytes": 12584064,
+          "memoryCompressionRatio": 1.0,
+          "quantizationAudit": {
+            "maxAbsError": 0.0,
+            "rmse": 0.0,
+            "normalizedMaePct": 0.0,
+            "top10Overlap": 1.0,
+            "top10OverlapCount": 10,
+            "feasibleTop10Overlap": 1.0,
+            "feasibleTop10OverlapCount": 10,
+            "spearmanApprox": 1.0,
+            "sampleRows": 4096
+          }
+        },
+        {
+          "backend": "numpy-int8",
+          "device": "Intel(R) Core(TM) Ultra 9 285K",
+          "precision": "int8",
+          "scenariosEvaluated": 65536,
+          "featureColumns": 24,
+          "ruleCount": 6,
+          "evaluatedCells": 393216,
+          "stampMs": 23.4412,
+          "compileMs": 0.0,
+          "steadyStateComputeMs": 3.3187,
+          "cellsPerSecond": 118484109.07,
+          "slabBytes": 1574043,
+          "fp64BaselineBytes": 12584064,
+          "memoryCompressionRatio": 7.995,
+          "quantizationAudit": {
+            "maxAbsError": 2.551057,
+            "rmse": 0.536825,
+            "normalizedMaePct": 0.125032,
+            "top10Overlap": 1.0,
+            "top10OverlapCount": 10,
+            "feasibleTop10Overlap": 1.0,
+            "feasibleTop10OverlapCount": 10,
+            "spearmanApprox": 0.999959,
+            "sampleRows": 4096
+          }
+        },
+        {
+          "backend": "numpy-int4",
+          "device": "Intel(R) Core(TM) Ultra 9 285K",
+          "precision": "int4",
+          "scenariosEvaluated": 65536,
+          "featureColumns": 24,
+          "ruleCount": 6,
+          "evaluatedCells": 393216,
+          "stampMs": 23.8612,
+          "compileMs": 0.0,
+          "steadyStateComputeMs": 3.3035,
+          "cellsPerSecond": 119031812.86,
+          "slabBytes": 787539,
+          "fp64BaselineBytes": 12584064,
+          "memoryCompressionRatio": 15.979,
+          "quantizationAudit": {
+            "maxAbsError": 52.285714,
+            "rmse": 11.576644,
+            "normalizedMaePct": 2.342306,
+            "top10Overlap": 0.0,
+            "top10OverlapCount": 0,
+            "feasibleTop10Overlap": 0.0,
+            "feasibleTop10OverlapCount": 0,
+            "spearmanApprox": 0.989412,
+            "sampleRows": 4096
+          }
+        },
+        {
+          "backend": "openvino-npu-int8",
+          "device": "Intel(R) AI Boost",
+          "precision": "int8",
+          "scenariosEvaluated": 65536,
+          "featureColumns": 24,
+          "ruleCount": 6,
+          "evaluatedCells": 393216,
+          "stampMs": 23.4412,
+          "compileMs": 4.9285,
+          "steadyStateComputeMs": 0.9396,
+          "cellsPerSecond": 418510115.33,
+          "slabBytes": 1574043,
+          "fp64BaselineBytes": 12584064,
+          "memoryCompressionRatio": 7.995,
+          "quantizationAudit": {
+            "maxAbsError": 2.551057,
+            "rmse": 0.544082,
+            "normalizedMaePct": 0.125581,
+            "top10Overlap": 1.0,
+            "top10OverlapCount": 10,
+            "feasibleTop10Overlap": 1.0,
+            "feasibleTop10OverlapCount": 10,
+            "spearmanApprox": 0.999961,
+            "sampleRows": 4096
+          }
+        },
+        {
+          "backend": "openvino-npu-int4",
+          "device": "Intel(R) AI Boost",
+          "precision": "int4",
+          "scenariosEvaluated": 65536,
+          "featureColumns": 24,
+          "ruleCount": 6,
+          "evaluatedCells": 393216,
+          "stampMs": 23.8612,
+          "compileMs": 3.4389,
+          "steadyStateComputeMs": 0.9353,
+          "cellsPerSecond": 420412037.38,
+          "slabBytes": 787539,
+          "fp64BaselineBytes": 12584064,
+          "memoryCompressionRatio": 15.979,
+          "quantizationAudit": {
+            "maxAbsError": 52.285714,
+            "rmse": 11.576644,
+            "normalizedMaePct": 2.342306,
+            "top10Overlap": 0.0,
+            "top10OverlapCount": 0,
+            "feasibleTop10Overlap": 0.0,
+            "feasibleTop10OverlapCount": 0,
+            "spearmanApprox": 0.989412,
+            "sampleRows": 4096
+          }
+        }
+      ]
+    }
+  },
+  "throughputEnvelope": {
+    "shape": {
+      "N": 65536,
+      "K": 32,
+      "M": 64
+    },
+    "evaluatedCells": 4194304,
+    "runs": [
+      {
+        "backend": "openvino-npu-int4",
+        "device": "Intel(R) AI Boost",
+        "measurementMethod": "measured_full_65536_rows",
+        "compileMs": 7.1419,
+        "steadyStateComputeMs": 1.7133,
+        "cellsPerSecond": 2448084971.63,
+        "maxIntAbsErrorVsExact": 0.0,
+        "meta": {
+          "paddedShape": [
+            65536,
+            32,
+            64
+          ],
+          "originalShape": [
+            65536,
+            32,
+            64
+          ],
+          "inputPowerOf2Scale": 1.0,
+          "dynamicInputs": false,
+          "warmupIters": 1,
+          "timedIters": 15,
+          "minComputeMs": 1.5115,
+          "p95ComputeMs": 1.9569
+        }
+      },
+      {
+        "backend": "openvino-npu-int8",
+        "device": "Intel(R) AI Boost",
+        "measurementMethod": "measured_full_65536_rows",
+        "compileMs": 3.3861,
+        "steadyStateComputeMs": 1.5471,
+        "cellsPerSecond": 2711136280.87,
+        "relErrorVsExactInt32": 0.000386,
+        "meta": {
+          "paddedShape": [
+            65536,
+            32,
+            64
+          ],
+          "originalShape": [
+            65536,
+            32,
+            64
+          ],
+          "inputPowerOf2Scale": 0.0078125,
+          "dynamicInputs": false,
+          "warmupIters": 1,
+          "timedIters": 15,
+          "minComputeMs": 1.3415,
+          "p95ComputeMs": 1.8016
+        }
+      },
+      {
+        "backend": "openvino-npu-int8-dynamic",
+        "device": "Intel(R) AI Boost",
+        "measurementMethod": "measured_full_65536_rows",
+        "compileMs": 1.2536,
+        "steadyStateComputeMs": 1.6805,
+        "cellsPerSecond": 2495899312.42,
+        "relErrorVsExactInt32": 0.000386,
+        "meta": {
+          "paddedShape": [
+            65536,
+            32,
+            64
+          ],
+          "originalShape": [
+            65536,
+            32,
+            64
+          ],
+          "inputPowerOf2Scale": 0.0078125,
+          "dynamicInputs": true,
+          "warmupIters": 1,
+          "timedIters": 15,
+          "minComputeMs": 1.6361,
+          "p95ComputeMs": 1.8454
+        }
+      },
+      {
+        "backend": "numpy-fp32",
+        "device": "Intel(R) Core(TM) Ultra 9 285K",
+        "measurementMethod": "measured_full_65536_rows",
+        "compileMs": 0.0,
+        "steadyStateComputeMs": 2.9965,
+        "cellsPerSecond": 1399741847.94
+      },
+      {
+        "backend": "pure-python-nested-loop",
+        "device": "Intel(R) Core(TM) Ultra 9 285K",
+        "measurementMethod": "measured_512_rows_extrapolated_to_65536",
+        "measuredRows": 512,
+        "measuredMs": 15.6904,
+        "extrapolatedFull65536Ms": 2008.38,
+        "extrapolatedCellsPerSecond": 2088405.55,
+        "extrapolatedSpeedupVsNpuInt4": 1172.2
+      }
+    ]
+  },
+  "receiptSha256": "b3e7f36458c17c6eba91cc35bdaeab6947398bd98fe3e54fce89818feed5d26b"
+}

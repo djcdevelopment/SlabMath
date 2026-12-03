@@ -1,0 +1,210 @@
+{
+  "schemaVersion": "slabmath.stamp-spec.v1",
+  "id": "cloud-fleet-cost",
+  "title": "AI Inference Fleet & Silicon Sizer",
+  "description": "Evaluate 65,536 deployment topologies across local NPU, edge GPU, cloud GPU, quantization mode, regions, quarters, utilization, concurrency, and spot mix.",
+  "precision": "int8",
+  "maxPermutations": 65536,
+  "primaryObjectives": ["monthly_cost_k", "sla_latency_risk"],
+  "wheels": [
+    {
+      "id": "silicon",
+      "label": "Compute Tier",
+      "kind": "category",
+      "options": [
+        { "value": "local_npu", "label": "Local Client NPU", "numeric": 1.0 },
+        { "value": "edge_gpu", "label": "Workstation GPU", "numeric": 2.0 },
+        { "value": "cloud_l40s", "label": "Cloud Mid-GPU", "numeric": 3.0 },
+        { "value": "cloud_h200", "label": "Cloud Flagship GPU", "numeric": 4.0 }
+      ]
+    },
+    {
+      "id": "quant",
+      "label": "Precision Slab",
+      "kind": "category",
+      "options": [
+        { "value": "int4", "label": "INT4 Packed", "numeric": 4.0 },
+        { "value": "int8", "label": "INT8 Quantized", "numeric": 8.0 },
+        { "value": "fp16", "label": "FP16 Half", "numeric": 16.0 },
+        { "value": "fp32", "label": "FP32 Full", "numeric": 32.0 }
+      ]
+    },
+    {
+      "id": "region",
+      "label": "Hosting Region",
+      "kind": "category",
+      "options": [
+        { "value": "onprem", "label": "On-Prem / Desk", "numeric": 1.0 },
+        { "value": "us_east", "label": "US-East", "numeric": 2.0 },
+        { "value": "eu_central", "label": "EU-Central", "numeric": 3.0 },
+        { "value": "multi_geo", "label": "Multi-Region Active", "numeric": 4.0 }
+      ]
+    },
+    {
+      "id": "quarter",
+      "label": "Rollout Quarter",
+      "kind": "date_range",
+      "start": "2027-Q1",
+      "step": "quarter",
+      "count": 8
+    },
+    {
+      "id": "utilization_pct",
+      "label": "Target Utilization (%)",
+      "kind": "value_range",
+      "min": 25,
+      "max": 95,
+      "steps": 8,
+      "unit": "%"
+    },
+    {
+      "id": "concurrency",
+      "label": "Parallel Workers",
+      "kind": "value_range",
+      "min": 4,
+      "max": 32,
+      "steps": 4,
+      "unit": "lanes"
+    },
+    {
+      "id": "spot_pct",
+      "label": "Spot / Off-Peak Mix (%)",
+      "kind": "value_range",
+      "min": 0,
+      "max": 75,
+      "steps": 4,
+      "unit": "%"
+    }
+  ],
+  "derivedFeatures": [
+    {
+      "id": "effective_load",
+      "label": "Effective Load Index",
+      "op": "product",
+      "args": ["utilization_pct", "concurrency"]
+    },
+    {
+      "id": "spot_adjusted_load",
+      "label": "On-Demand Load",
+      "op": "scaled_diff",
+      "args": ["concurrency", "spot_pct"]
+    },
+    {
+      "id": "over_util_flag",
+      "label": "Hot Queue (> 80% Util)",
+      "op": "step_gt",
+      "args": ["utilization_pct"],
+      "threshold": 80
+    }
+  ],
+  "rules": [
+    {
+      "id": "monthly_cost_k",
+      "label": "Monthly Spend ($k)",
+      "unit": "$k",
+      "goal": "minimize",
+      "bias": 18.0,
+      "weights": {
+        "silicon=local_npu": 1.2,
+        "silicon=edge_gpu": 6.5,
+        "silicon=cloud_l40s": 24.0,
+        "silicon=cloud_h200": 62.0,
+        "quant=int4": -8.0,
+        "quant=int8": -4.5,
+        "quant=fp16": 6.0,
+        "quant=fp32": 18.0,
+        "region=onprem": -6.0,
+        "region=eu_central": 5.0,
+        "region=multi_geo": 19.0,
+        "spot_adjusted_load": 1.35,
+        "quarter": -0.6
+      },
+      "constraint": { "min": 2.0, "max": 110.0 }
+    },
+    {
+      "id": "sla_latency_risk",
+      "label": "p95 Tail Latency Risk",
+      "unit": "pts",
+      "goal": "minimize",
+      "bias": 15.0,
+      "weights": {
+        "silicon=local_npu": 10.0,
+        "silicon=edge_gpu": 8.0,
+        "silicon=cloud_l40s": 14.0,
+        "silicon=cloud_h200": 4.0,
+        "quant=int4": -9.0,
+        "quant=int8": -6.0,
+        "quant=fp32": 16.0,
+        "utilization_pct": 0.48,
+        "spot_pct": 0.34,
+        "over_util_flag": 22.0,
+        "region=multi_geo": -10.0,
+        "quarter__peak": 7.0
+      },
+      "constraint": { "min": null, "max": 72.0 }
+    },
+    {
+      "id": "throughput_score",
+      "label": "Batch Throughput Index",
+      "unit": "pts",
+      "goal": "maximize",
+      "bias": 20.0,
+      "weights": {
+        "effective_load": 0.045,
+        "quant=int4": 34.0,
+        "quant=int8": 26.0,
+        "quant=fp16": 10.0,
+        "quant=fp32": -12.0,
+        "silicon=local_npu": 14.0,
+        "silicon=edge_gpu": 22.0,
+        "silicon=cloud_h200": 45.0
+      }
+    },
+    {
+      "id": "power_watts_idx",
+      "label": "Energy & Carbon Draw",
+      "unit": "kWh",
+      "goal": "minimize",
+      "bias": 25.0,
+      "weights": {
+        "silicon=local_npu": 8.0,
+        "silicon=edge_gpu": 95.0,
+        "silicon=cloud_l40s": 210.0,
+        "silicon=cloud_h200": 480.0,
+        "quant=int4": -45.0,
+        "quant=int8": -25.0,
+        "quant=fp32": 90.0,
+        "concurrency": 6.5
+      }
+    },
+    {
+      "id": "privacy_sovereignty",
+      "label": "Data Sovereignty Score",
+      "unit": "pts",
+      "goal": "maximize",
+      "bias": 30.0,
+      "weights": {
+        "silicon=local_npu": 45.0,
+        "silicon=edge_gpu": 35.0,
+        "silicon=cloud_l40s": 5.0,
+        "silicon=cloud_h200": 0.0,
+        "region=onprem": 30.0,
+        "region=eu_central": 14.0,
+        "region=multi_geo": -12.0
+      }
+    },
+    {
+      "id": "accuracy_fidelity",
+      "label": "Numerical Fidelity Score",
+      "unit": "pts",
+      "goal": "maximize",
+      "bias": 78.0,
+      "weights": {
+        "quant=int4": -11.0,
+        "quant=int8": -2.5,
+        "quant=fp16": 14.0,
+        "quant=fp32": 20.0
+      }
+    }
+  ]
+}

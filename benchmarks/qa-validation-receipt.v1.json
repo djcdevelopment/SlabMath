@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "slabmath.qa-validation-receipt.v1",
+  "generatedAtUtc": "2026-12-03T12:06:00Z",
+  "acceptanceState": "awaiting_human_review",
+  "designMethodologyNote": "Per design-methodology I4 (Verification != Validation != Acceptance), automated checks and visual QA prove Form and Setup; human Substance validation and milestone acceptance remain awaiting Derek's live review.",
+  "formChecks": {
+    "pythonUnitTests": "7/7 PASS (0.70s) including live Intel AI Boost NPU INT4 & INT8 tests",
+    "pythonModuleLocCap": "19/19 modules <= 200 LoC (max 193 LoC)",
+    "dotnetBuildRelease": "0 warnings, 0 errors (TreatWarningsAsErrors=true, 0 external NuGet packages)",
+    "dotnetUnitTests": "7/7 PASS including AVX2-VPMADDWD parity, SLAB0001 binary, and OpenXML .xlsx",
+    "jsSyntaxAndNodeCheck": "node --check PASS on slab-engine.js, presets.js, charts.js, app.js; PK\\x03\\x04 .xlsx zip verified",
+    "xssHygiene": "0 innerHTML calls in docs/js/app.js and docs/js/charts.js"
+  },
+  "setupChecks": {
+    "fourWayCrossEngineParity": "9/9 PASS (Python NumPy == C# .NET 10 SIMD == Browser JS 0.0e+00 quantized diff; live Intel Arrow Lake NPU 0.0e+00 INT4, <=3.6e-4 INT8)",
+    "bidirectionalBinarySlabHandoff": "PASS (Python-stamped SLAB0001 computed in C#, C#-stamped SLAB0001 loaded bit-identically in Python)",
+    "crossFormatInterchange": "PASS (C# JSON->XLSX loaded bit-identically in Python; XML==JSON in JS)",
+    "verbatimCliCommandsFromPages": "PASS (both Python OpenVINO NPU and C# .NET 10 commands copied from docs/index.html exited 0 and produced valid .json + .xlsx)",
+    "coResidentJepa18097": "ONLINE (0.0 MiB B70 GPU VRAM contention)"
+  },
+  "visualBrowserQa": {
+    "engine": "Mozilla Firefox 160.0 headless",
+    "viewportsCaptured": ["1440x1080 desktop light", "1440x1080 desktop dark (INT4 Cloud Fleet)", "1440x6958 full-page Stage 2/3 & Stage 5", "1440x6315 full-page Stage 4 Object Graph", "390x900 mobile"],
+    "jsConsoleErrors": 0,
+    "defectsCaughtAndFixedInT08b": [
+      "7-wheel stamp strip truncated titles on initial pass and wrapped 6+1 at 170px -> stacked kind badge above full title and tuned minmax(134px,1fr) so all 7 wheels fit cleanly on 1 desktop row with zero title truncation",
+      "Dark mode initial load flashed white buttons/dark nav links due to late-script skin toggle + CSS transitions -> added inline <head> skin bootstrap + explicit :root[data-skin='dark'] high-contrast nav/button tokens",
+      "Deep-link ?preset=cloud-fleet-cost left preset pill 0 highlighted -> synced state.presetIndex on boot",
+      "Top Ranked Scenarios table required horizontal scroll to see primary KPI score -> promoted primaryObjectives columns immediately after Rank & Status",
+      "Section 6 copyable CLI blocks used short --out/--xlsx flags instead of actual --input/--out-json/--out-xlsx flags -> fixed and executed both commands verbatim"
+    ]
+  },
+  "threeModeCognitiveCheck_SG3": {
+    "modeA_2pmFreshArchitect": "PASS: Full 5-stage contract provenance, live INT4/INT8 integer tiles, FP64 quantization audit table, SHA-256 hardware receipt, and binary SLAB0001 spec all accessible in 1 click.",
+    "modeB_3amFatiguedTriage": "PASS: Above-the-fold stamp press answers what an NPU does in <=15s (65,536 scenarios, 8ms browser vs 0.88ms NPU, 8x-16x compression, top winner pinned with zero modal popups).",
+    "modeC_3weekColdReturn": "PASS: README + PLAN.md CP-SAT ledger + single-command parity test + Light Prompts allow immediate cold re-entry without archaeology."
+  },
+  "remainingHumanValidationStep": "Derek runs a 5-10 minute cold pass in a desktop browser (or shares with 1 target technical/business peer) to validate real-world comprehension and LinkedIn readiness."
+}

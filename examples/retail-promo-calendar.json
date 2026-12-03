@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "slabmath.stamp-spec.v1",
+  "id": "retail-promo-calendar",
+  "title": "Retail Inventory & Promo Calendar",
+  "description": "Stamp 16,384 merchandising plans across categories, sales channels, 16 calendar weeks, markdown depths, safety stock buffers, and promo formats.",
+  "precision": "int8",
+  "maxPermutations": 65536,
+  "primaryObjectives": ["gross_margin_dollars", "stockout_risk"],
+  "wheels": [
+    {
+      "id": "category",
+      "label": "Product Line",
+      "kind": "category",
+      "options": [
+        { "value": "apparel", "label": "Apparel", "numeric": 1.0 },
+        { "value": "electronics", "label": "Electronics", "numeric": 2.0 },
+        { "value": "home", "label": "Home & Kitchen", "numeric": 3.0 },
+        { "value": "outdoor", "label": "Outdoor Gear", "numeric": 4.0 }
+      ]
+    },
+    {
+      "id": "channel",
+      "label": "Sales Channel",
+      "kind": "category",
+      "options": [
+        { "value": "web_dtc", "label": "Direct Web", "numeric": 1.0 },
+        { "value": "marketplace", "label": "Marketplace", "numeric": 2.0 },
+        { "value": "retail_store", "label": "Brick & Mortar", "numeric": 3.0 },
+        { "value": "omnichannel", "label": "Omnichannel", "numeric": 4.0 }
+      ]
+    },
+    {
+      "id": "promo_week",
+      "label": "Campaign Week",
+      "kind": "date_range",
+      "start": "2027-W33",
+      "step": "week",
+      "count": 16
+    },
+    {
+      "id": "markdown_pct",
+      "label": "Markdown (%)",
+      "kind": "value_range",
+      "min": 0,
+      "max": 35,
+      "steps": 8,
+      "unit": "%"
+    },
+    {
+      "id": "safety_days",
+      "label": "Safety Stock (days)",
+      "kind": "value_range",
+      "min": 7,
+      "max": 28,
+      "steps": 4,
+      "unit": "days"
+    },
+    {
+      "id": "promo_type",
+      "label": "Promo Mechanic",
+      "kind": "category",
+      "options": [
+        { "value": "bundle", "label": "Bundle Offer", "numeric": 1.0 },
+        { "value": "flash", "label": "Flash Sale", "numeric": 2.0 }
+      ]
+    }
+  ],
+  "derivedFeatures": [
+    {
+      "id": "margin_retention",
+      "label": "Retained Margin Index",
+      "op": "scaled_diff",
+      "args": ["safety_days", "markdown_pct"]
+    },
+    {
+      "id": "deep_markdown_flag",
+      "label": "Steep Markdown (> 25%)",
+      "op": "step_gt",
+      "args": ["markdown_pct"],
+      "threshold": 25
+    }
+  ],
+  "rules": [
+    {
+      "id": "gross_margin_dollars",
+      "label": "Campaign Gross Margin ($k)",
+      "unit": "$k",
+      "goal": "maximize",
+      "bias": 85.0,
+      "weights": {
+        "category=apparel": 42.0,
+        "category=electronics": 18.0,
+        "category=home": 35.0,
+        "category=outdoor": 48.0,
+        "channel=web_dtc": 36.0,
+        "channel=marketplace": 12.0,
+        "channel=retail_store": 20.0,
+        "channel=omnichannel": 54.0,
+        "promo_week__peak": 46.0,
+        "markdown_pct": -1.65,
+        "safety_days": -0.8,
+        "margin_retention": 2.1,
+        "promo_type=bundle": 24.0,
+        "promo_type=flash": -6.0,
+        "deep_markdown_flag": -28.0
+      }
+    },
+    {
+      "id": "stockout_risk",
+      "label": "Stockout Risk",
+      "unit": "pts",
+      "goal": "minimize",
+      "bias": 32.0,
+      "weights": {
+        "safety_days": -1.5,
+        "markdown_pct": 0.9,
+        "promo_week__peak": 18.0,
+        "promo_type=flash": 16.0,
+        "channel=omnichannel": 11.0,
+        "category=electronics": 12.0,
+        "deep_markdown_flag": 14.0
+      },
+      "constraint": { "min": null, "max": 55.0 }
+    },
+    {
+      "id": "unit_velocity",
+      "label": "Unit Sell-Through Velocity",
+      "unit": "pts",
+      "goal": "maximize",
+      "bias": 30.0,
+      "weights": {
+        "markdown_pct": 1.45,
+        "promo_week__peak": 24.0,
+        "promo_type=flash": 19.0,
+        "channel=omnichannel": 22.0,
+        "channel=marketplace": 16.0
+      }
+    },
+    {
+      "id": "holding_cost",
+      "label": "Warehouse Holding Cost ($k)",
+      "unit": "$k",
+      "goal": "minimize",
+      "bias": 8.0,
+      "weights": {
+        "safety_days": 1.8,
+        "category=home": 14.0,
+        "category=outdoor": 11.0,
+        "channel=retail_store": 15.0
+      },
+      "constraint": { "min": null, "max": 62.0 }
+    }
+  ]
+}

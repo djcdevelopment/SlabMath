@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://slabmath.local/schemas/result-graph.v1.schema.json",
+  "title": "SlabMath ResultGraph v1",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "specId",
+    "specTitle",
+    "generatedAtUtc",
+    "execution",
+    "quantizationAudit",
+    "summary",
+    "topScenarios",
+    "paretoFrontier",
+    "wheelSensitivities",
+    "heatmapSlice"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "slabmath.result-graph.v1" },
+    "specId": { "type": "string" },
+    "specTitle": { "type": "string" },
+    "generatedAtUtc": { "type": "string" },
+    "execution": {
+      "type": "object",
+      "required": [
+        "backend",
+        "device",
+        "precision",
+        "scenariosEvaluated",
+        "totalCombinations",
+        "samplingMode",
+        "featureColumns",
+        "ruleCount",
+        "evaluatedCells",
+        "stampMs",
+        "computeMs",
+        "projectMs",
+        "cellsPerSecond",
+        "slabBytes",
+        "fp64BaselineBytes",
+        "memoryCompressionRatio",
+        "receiptSha256"
+      ]
+    },
+    "quantizationAudit": { "type": "object" },
+    "summary": { "type": "object" },
+    "topScenarios": { "type": "array" },
+    "paretoFrontier": { "type": "array" },
+    "wheelSensitivities": { "type": "array" },
+    "heatmapSlice": { "type": "object" }
+  }
+}
